@@ -1,6 +1,6 @@
 package it.jinginx.stickermanager
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -17,7 +17,7 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var root: LinearLayout
     private val prefs by lazy { getSharedPreferences("packs", MODE_PRIVATE) }
     private var pendingName = ""
@@ -37,7 +37,7 @@ class MainActivity : Activity() {
                 val dst = Rect(((512-w)/2).toInt(), ((512-h)/2).toInt(), ((512+w)/2).toInt(), ((512+h)/2).toInt())
                 canvas.drawBitmap(source, null, dst, null)
                 val f = File(pack.second, "sticker_${added+1}.webp")
-                f.outputStream().use { out.compress(Bitmap.CompressFormat.WEBP_LOSSY, 90, it) }
+                f.outputStream().use { out.compress(Bitmap.CompressFormat.WEBP, 90, it) }
                 source.recycle(); out.recycle(); added++
             } catch (_: Exception) { }
         }

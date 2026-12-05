@@ -37,15 +37,23 @@ class MainActivity : ComponentActivity() {
                 val dst = Rect(((512-w)/2).toInt(), ((512-h)/2).toInt(), ((512+w)/2).toInt(), ((512+h)/2).toInt())
                 canvas.drawBitmap(source, null, dst, null)
                 val f = File(pack.second, "sticker_${added+1}.webp")
-                f.outputStream().use { out.compress(Bitmap.CompressFormat.WEBP, 90, it) }
+                f.outputStream().use { stream ->
+                    var quality = 88
+                    do {
+                        stream.reset()
+                        out.compress(Bitmap.CompressFormat.WEBP, quality, stream)
+                        quality -= 8
+                    } while (f.length() > 100 * 1024 && quality >= 32)
+                }
                 source.recycle(); out.recycle(); added++
             } catch (_: Exception) { }
         }
         if (added > 0) {
             val first = File(pack.second, "sticker_1.webp")
             BitmapFactory.decodeFile(first.absolutePath)?.let { bmp ->
-                File(pack.second, "tray.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                bmp.recycle()
+                val tray = Bitmap.createScaledBitmap(bmp, 96, 96, true)
+                File(pack.second, "tray.png").outputStream().use { tray.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                tray.recycle(); bmp.recycle()
             }
             savePack(pack.first)
             render()

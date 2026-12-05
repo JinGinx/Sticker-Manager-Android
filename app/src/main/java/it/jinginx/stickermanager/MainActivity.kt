@@ -37,14 +37,14 @@ class MainActivity : ComponentActivity() {
                 val dst = Rect(((512-w)/2).toInt(), ((512-h)/2).toInt(), ((512+w)/2).toInt(), ((512+h)/2).toInt())
                 canvas.drawBitmap(source, null, dst, null)
                 val f = File(pack.second, "sticker_${added+1}.webp")
-                f.outputStream().use { stream ->
-                    var quality = 88
-                    do {
-                        stream.reset()
-                        out.compress(Bitmap.CompressFormat.WEBP, quality, stream)
-                        quality -= 8
-                    } while (f.length() > 100 * 1024 && quality >= 32)
-                }
+                var quality = 88
+                var bytes = java.io.ByteArrayOutputStream()
+                do {
+                    bytes = java.io.ByteArrayOutputStream()
+                    out.compress(Bitmap.CompressFormat.WEBP, quality, bytes)
+                    quality -= 8
+                } while (bytes.size() > 100 * 1024 && quality >= 32)
+                f.writeBytes(bytes.toByteArray())
                 source.recycle(); out.recycle(); added++
             } catch (_: Exception) { }
         }

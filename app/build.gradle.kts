@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+dependencies { implementation("androidx.activity:activity-ktx:1.9.3") }
 android {
     namespace = "it.jinginx.stickermanager"
     compileSdk = 35
